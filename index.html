@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Rutamundi</title>
+<meta name="claude:search" content="Página para celular donde cada persona arma su travel wrapped: busca lugares, los ordena, elige el transporte de cada tramo y pone fechas y fotos o videos en cada parada. Un globo terráqueo dibuja la ruta con banderas y suma kilómetros, lugares y países. Un botón la reproduce como película vertical y la descarga como video MP4. Guarda varios viajes en el navegador. En español, inglés y francés. También: travel map maker, trip recap, carte de voyage.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="estilo.css">
+</head><body>
+<main>
+<section id="cielo">
+  <canvas id="globo" role="img" data-tx-al="app.globo" aria-label="Globo con la ruta dibujada"></canvas>
+  <div id="marca"><span id="logo"></span><b id="app"></b>
+    <select id="idioma" data-tx-al="app.idioma" aria-label="Idioma"><option value="es">Español</option><option value="en">English</option><option value="fr">Français</option></select></div>
+  <h1 data-tx="app.lema">Arma tu travel wrapped</h1>
+</section>
+<dl id="totales" aria-live="polite">
+  <div><dd id="t-km">0</dd><dt data-tx="tot.km">km</dt></div>
+  <div><dd id="t-lug">0</dd><dt data-tx="tot.lugares">lugares</dt></div>
+  <div><dd id="t-tra">0</dd><dt data-tx="tot.tramos">tramos</dt></div>
+  <div><dd id="t-pai">0</dd><dt data-tx="tot.paises">países</dt></div>
+</dl>
+<div id="hoja">
+  <section id="ruta">
+    <button id="b-viajes"><span><small data-tx="viajes.boton">Viaje abierto</small><b id="v-nombre"></b></span><i data-tx="viajes.cambiar">Mis viajes</i></button>
+    <header><h2 data-tx="ruta.titulo">Tu ruta</h2><button id="b-cero" class="texto" data-tx="ruta.cero">Empezar de cero</button><button id="b-ejemplo" class="texto" data-tx="ruta.ejemplo">Ver un ejemplo</button></header>
+    <p id="nota" class="suave" data-tx="ruta.nota"></p>
+    <ol id="lista"></ol>
+    <p id="vacio" data-tx="ruta.vacio"></p>
+    <p class="suave" id="ayuda" data-tx="ruta.ayuda"></p>
+  </section>
+  <section id="records" hidden><h2 data-tx="parada.records">Tus récords</h2><dl id="l-records"></dl></section>
+  <section id="inicio">
+    <h2 data-tx="ini.titulo">El inicio del video</h2>
+    <div class="portada">
+      <div id="marco"><span id="rotulo"></span></div>
+      <div class="campos">
+        <label for="titulo" data-tx="ini.campo">Título (opcional)</label>
+        <textarea id="titulo" rows="2" maxlength="80"></textarea>
+        <input id="archivo" type="file" accept="image/*,video/*" class="oculto">
+        <label for="archivo" class="boton" id="l-archivo"></label>
+        <button id="b-quitar" class="texto" data-tx="ini.quitar" hidden>Quitar</button>
+        <p class="suave" id="m-archivo"></p>
+      </div>
+    </div>
+  </section>
+  <section id="datos">
+    <h2 data-tx="datos.titulo">Tus datos</h2>
+    <p data-tx="datos.nota"></p>
+    <div class="fila"><button id="b-copia" class="boton" data-tx="datos.guardar">Guardar una copia</button><input id="archivo-copia" type="file" accept=".json,application/json,text/plain" class="oculto"><label for="archivo-copia" class="boton" data-tx="datos.abrir">Abrir una copia</label></div>
+    <p class="suave" data-tx="datos.sinfotos"></p>
+    <details><summary data-tx="datos.ver">Ver los datos de la ruta</summary><pre id="json" tabindex="0"></pre><button id="b-copiar" class="boton" data-tx="datos.copiar">Copiar los datos</button></details>
+    <p class="suave" data-tx="datos.creditos"></p>
+    <p class="suave" data-tx="parada.creditos"></p>
+  </section>
+</div>
+</main>
+<div id="barra"><button id="b-anadir"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg><span data-tx="barra.anadir">Añadir lugar</span></button><button id="b-ver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg><span data-tx="barra.ver">Ver animación</span></button></div>
+
+<dialog id="buscar" data-tx-al="buscar.dialogo" aria-label="Añadir un lugar">
+  <div id="v-lista">
+    <header><input id="q" type="search" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="search" data-tx-ph="buscar.campo" data-tx-al="buscar.al"><button id="b-listo" class="texto" data-tx="buscar.listo">Listo</button></header>
+    <p id="aviso" role="status"></p>
+    <div id="repetir"></div>
+    <ul id="res"></ul>
+    <button id="b-mapa" class="boton" data-tx="buscar.mapa"></button>
+  </div>
+  <div id="v-mapa" hidden>
+    <div id="mira"><canvas id="mapa" role="img" data-tx-al="marcar.al"></canvas>
+      <svg id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-5.5 10.2-7.4 11.8a1 1 0 0 1-1.2 0C9.5 20.2 4 15 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg>
+      <div id="zoom"><button id="z-mas" data-tx-al="marcar.acercar"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button><button id="z-menos" data-tx-al="marcar.alejar"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button></div>
+    </div>
+    <div class="campos">
+      <p><span data-tx="marcar.mueve"></span> <b id="donde"></b></p>
+      <label for="n-sitio" data-tx="marcar.nombre">Nombre del sitio</label>
+      <input id="n-sitio" maxlength="60" autocomplete="off" data-tx-ph="marcar.ej">
+      <div class="fila"><button id="b-atras" class="texto" data-tx="marcar.volver">Volver</button><button id="b-poner" class="boton lleno" data-tx="marcar.poner">Añadir este punto</button></div>
+    </div>
+  </div>
+</dialog>
+<dialog id="viajes" data-tx-al="viajes.titulo" aria-label="Mis viajes">
+  <header><h2 data-tx="viajes.titulo">Mis viajes</h2><button id="b-cerrar-viajes" class="texto" data-tx="viajes.cerrar">Listo</button></header>
+  <p class="suave" data-tx="viajes.nota"></p>
+  <ul id="l-viajes"></ul>
+  <form id="f-viaje" hidden><label for="n-viaje" data-tx="viajes.nombre">Nombre</label><input id="n-viaje" maxlength="40" autocomplete="off"><div class="fila"><button type="button" id="b-no-viaje" class="texto" data-tx="viajes.cancelar">Cancelar</button><button id="b-si-viaje" class="boton lleno"></button></div></form>
+  <button id="b-nuevo" class="boton lleno" data-tx="viajes.nuevo">Viaje nuevo</button>
+</dialog>
+<dialog id="parada" aria-labelledby="d-nombre">
+  <header><h2 id="d-nombre" tabindex="-1"></h2><button id="d-listo" class="texto" data-tx="parada.listo">Listo</button></header>
+  <h3 data-tx="parada.fecha">¿Cuándo llegaste?</h3>
+  <div id="d-fecha"><select id="d-dia" data-tx-al="parada.dia"></select><select id="d-mes" data-tx-al="parada.mes"></select><select id="d-ano" data-tx-al="parada.ano"></select></div>
+  <p id="d-aviso" role="status"></p>
+  <h3 data-tx="parada.medio">Foto o video</h3>
+  <div id="d-marco" hidden></div>
+  <div class="fila"><input id="d-archivo" type="file" accept="image/*,video/*" class="oculto"><label for="d-archivo" class="boton" id="d-l-archivo"></label><button id="d-quitar" class="texto" data-tx="parada.quitar" hidden>Quitar</button></div>
+  <p id="d-msj" role="status"></p>
+  <p class="suave" data-tx="parada.ayuda"></p><p class="suave" data-tx="parada.privado"></p>
+</dialog>
+<dialog id="pelicula" data-tx-al="peli.dialogo" aria-label="Animación de tu ruta">
+  <canvas id="p-cv" width="720" height="1280" role="img" data-tx-al="peli.globo"></canvas>
+  <div id="p-espera"><p id="p-msj" role="status"></p><div id="p-carga"><i id="p-cargo"></i></div><span id="p-pct"></span><button id="p-otra" class="boton" hidden></button><button id="p-volver" class="texto" hidden></button></div>
+  <button id="p-cerrar" data-tx-al="peli.cerrar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+  <div id="p-mandos" hidden><button id="p-play"></button><input id="p-barra" type="range" min="0" max="1" step="0.01" value="0" data-tx-al="peli.momento"><button id="p-bajar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg><span data-tx="video.bajar">Descargar</span></button></div>
+</dialog>
+<div id="tostada" role="status"><span></span><button class="texto" id="b-deshacer" data-tx="ruta.deshacer">Deshacer</button></div>
+<script src="lib/d3-array.js"></script><script src="lib/d3-geo.js"></script><script src="lib/topojson-client.js"></script>
+<script src="marca.js"></script><script src="nombres.js"></script><script src="textos.js"></script><script src="textos-paradas.js"></script>
+<script src="sitios.js"></script><script src="globo.js"></script><script src="lib/mp4-muxer.js"></script><script src="carreteras.js"></script><script src="paradas.js"></script><script src="video.js"></script><script src="animacion.js"></script><script src="app.js"></script>
+</body></html>
