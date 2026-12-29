@@ -9,6 +9,7 @@ async function grabarVideo(peli,cv,{clip=null,progreso=()=>{},sigue=()=>true}){
   if(!window.VideoEncoder||!window.VideoFrame)throw Error('sin-video');
   // De mejor a más ligero: si el teléfono no puede con uno, se intenta el siguiente.
   const calidades=[[1080,1920,8e6,'avc1.640028'],[1080,1920,8e6,'avc1.420028'],[720,1280,5e6,'avc1.64001f'],[720,1280,5e6,'avc1.42001f']];
+  const logo=await logoFirma();
   let fallo=Error('sin-video'),tope=1080;
   for(const[w,h,bitrate,codec]of calidades){
     if(w>tope)continue;
@@ -30,7 +31,7 @@ async function grabarVideo(peli,cv,{clip=null,progreso=()=>{},sigue=()=>true}){
       for(let i=0;i<total;i++){
         const s=i/VIDEO_FPS;
         const antes=performance.now();if(clip&&s<peli.INI+.3)await saltar(clip,s);await Paradas.exacto(peli.pausas,s,saltar);if(i>90&&i<=120)marca+=performance.now()-antes;
-        mira();peli.pinta(s);mira();
+        mira();peli.pinta(s);firma(cv,logo);mira();
         const f=new VideoFrame(cv,{timestamp:Math.round(i*us),duration:Math.round(us)});
         try{enc.encode(f,{keyFrame:i%60===0})}finally{f.close()}
         while(enc.encodeQueueSize>4&&!error){await new Promise(ok=>{enc.addEventListener('dequeue',ok,{once:true});setTimeout(ok,200)});mira()}
@@ -44,4 +45,12 @@ async function grabarVideo(peli,cv,{clip=null,progreso=()=>{},sigue=()=>true}){
   }
   function saltar(v,s){return new Promise(ok=>{const t=setTimeout(fin,1500);function fin(){clearTimeout(t);v.removeEventListener('seeked',fin);ok()}
     v.addEventListener('seeked',fin);const d=isFinite(v.duration)&&v.duration>0?v.duration:0;v.currentTime=d?s%d:s})}
+}
+
+// Marca de agua: logo y nombre (marca.js) abajo a la izquierda (arriba salen los récords del final). Solo sale en el video descargado, no en la animación.
+function logoFirma(){return new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src='data:image/svg+xml,'+encodeURIComponent(MARCA.logo.replace('<svg','<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" fill="none" stroke-linecap="round"'))})}
+function firma(cv,logo){
+  const x=cv.getContext('2d'),k=cv.width/360;x.save();x.setTransform(k,0,0,k,0,0);x.globalAlpha=.85;x.shadowColor='#000b';x.shadowBlur=5*k;
+  if(logo)x.drawImage(logo,12,609,20,20);
+  x.font='700 13px Figtree,sans-serif';x.textAlign='left';x.textBaseline='middle';x.fillStyle='#fff';x.fillText(MARCA.nombre,logo?36:12,620);x.restore();
 }
