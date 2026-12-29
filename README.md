@@ -1,4 +1,4 @@
-# Rutamundi
+# Travel Wrapper
 
 Arma tu travel wrapped: añade los lugares a los que viajaste y mira tu ruta animada en un globo, lista para descargar como video. En español, inglés y francés.
 

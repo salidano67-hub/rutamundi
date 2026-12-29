@@ -130,3 +130,4 @@ h1{top:56px;font-size:clamp(22px,6.400vw,30px)}
 #d-aviso,#d-msj{margin-top:8px;font-weight:650;overflow-wrap:anywhere}#d-aviso:empty,#d-msj:empty{display:none}
 #parada .fila{justify-content:flex-start}#parada .suave{margin-top:12px}
 #d-marco{margin-bottom:12px}#d-marco img{display:block;max-width:100%;max-height:240px;border-radius:14px}
+#app{white-space:nowrap}@media(max-width:350px){#marca{gap:6px;right:8px;left:14px}#app{font-size:17px}#idioma{padding:0 8px;font-size:14px}}
