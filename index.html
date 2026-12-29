@@ -42,6 +42,13 @@
       </div>
     </div>
   </section>
+  <section id="estilo">
+    <h2 data-tx="mapa.titulo">El estilo del mapa</h2>
+    <fieldset><legend data-tx="mapa.tipo">Tipo de mapa</legend><div id="e-mapa" class="opciones"></div></fieldset>
+    <fieldset><legend data-tx="mapa.colores">Colores</legend><div id="e-color" class="opciones"></div></fieldset>
+    <fieldset><legend data-tx="mapa.letra">Letra</legend><div id="e-letra" class="opciones"></div></fieldset>
+    <label id="l-iconos"><span data-tx="mapa.iconos">Iconos típicos de cada país</span><input id="e-iconos" type="checkbox" role="switch"></label>
+  </section>
   <section id="datos">
     <h2 data-tx="datos.titulo">Tus datos</h2>
     <p data-tx="datos.nota"></p>
@@ -50,6 +57,7 @@
     <details><summary data-tx="datos.ver">Ver los datos de la ruta</summary><pre id="json" tabindex="0"></pre><button id="b-copiar" class="boton" data-tx="datos.copiar">Copiar los datos</button></details>
     <p class="suave" data-tx="datos.creditos"></p>
     <p class="suave" data-tx="parada.creditos"></p>
+    <p class="suave" data-tx="mapa.creditos"></p>
   </section>
 </div>
 </main>
@@ -102,6 +110,6 @@
 </dialog>
 <div id="tostada" role="status"><span></span><button class="texto" id="b-deshacer" data-tx="ruta.deshacer">Deshacer</button></div>
 <script src="lib/d3-array.js"></script><script src="lib/d3-geo.js"></script><script src="lib/topojson-client.js"></script>
-<script src="marca.js"></script><script src="nombres.js"></script><script src="textos.js"></script><script src="textos-paradas.js"></script>
+<script src="marca.js"></script><script src="nombres.js"></script><script src="textos.js"></script><script src="textos-paradas.js"></script><script src="textos-mapa.js"></script><script src="estilos.js"></script><script src="iconos-pais.js"></script>
 <script src="sitios.js"></script><script src="globo.js"></script><script src="lib/mp4-muxer.js"></script><script src="carreteras.js"></script><script src="paradas.js"></script><script src="video.js"></script><script src="animacion.js"></script><script src="app.js"></script>
 </body></html>

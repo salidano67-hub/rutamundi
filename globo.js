@@ -3,7 +3,7 @@ const RAD=Math.PI/180;
 const bandera=c=>/^[A-Z]{2}$/.test(c||'')?String.fromCodePoint(...[...c].map(x=>127397+x.charCodeAt())):'';
 function crearGlobo(cv,{zoom=false,alMover}={}){
   const x=cv.getContext('2d'),pr=d3.geoOrthographic().clipAngle(90).precision(.6),path=d3.geoPath(pr,x);
-  const g={lon:-70,lat:15,k:1,paises:null,visitados:new Set(),puntos:[],tramos:[],ciudades:null};
+  const g={lon:-70,lat:15,k:1,paises:null,visitados:new Set(),puntos:[],tramos:[],ciudades:null,estilo:estiloDe()};
   let W=0,H=0,D=1,pend=0,anim=0;
   const base=()=>Math.min(W,H)*.46;
   g.pinta=()=>{if(!pend)pend=requestAnimationFrame(()=>{pend=0;dibuja()})};
@@ -16,13 +16,14 @@ function crearGlobo(cv,{zoom=false,alMover}={}){
     x.setTransform(D,0,0,D,0,0);x.clearRect(0,0,W,H);
     pr.rotate([-g.lon,-g.lat]).scale(R).translate([W/2,H*(zoom?.5:.55)]).clipExtent([[-20,-20],[W+20,H+20]]);
     const c=pr.translate();
-    const mar=x.createRadialGradient(c[0],c[1],R*.2,c[0],c[1],R);mar.addColorStop(0,'#1560bd');mar.addColorStop(1,'#0c3f88');
-    x.beginPath();x.arc(c[0],c[1],R,0,7);x.fillStyle=mar;x.fill();x.strokeStyle='#4da3ff';x.lineWidth=2;x.stroke();
+    // En satélite se usan los colores de siempre; los demás mapas traen los suyos.
+    const e=g.estilo,sat=e.mapa==='satelite',mar=x.createRadialGradient(c[0],c[1],R*.2,c[0],c[1],R);mar.addColorStop(0,sat?'#1560bd':e.mar);mar.addColorStop(1,sat?'#0c3f88':e.mar);
+    x.beginPath();x.arc(c[0],c[1],R,0,7);x.fillStyle=mar;x.fill();x.strokeStyle=sat?'#4da3ff':e.aire;x.lineWidth=2;x.stroke();
     if(g.paises){
-      x.beginPath();path(g.tierra);x.fillStyle='#3a7348';x.fill();
+      x.beginPath();path(g.tierra);x.fillStyle=sat?'#3a7348':e.tierra;x.fill();
       const v=g.paises.filter(f=>g.visitados.has(f.properties.cc));
-      if(v.length){x.beginPath();v.forEach(f=>path(f));x.fillStyle='#8fc4b8';x.fill()}
-      x.beginPath();path(g.bordes);x.strokeStyle='#ffffff55';x.lineWidth=.8;x.stroke();
+      if(v.length){x.beginPath();v.forEach(f=>path(f));x.globalAlpha=sat?1:.5;x.fillStyle=sat?'#8fc4b8':e.pais;x.fill();x.globalAlpha=1}
+      x.beginPath();path(g.bordes);x.strokeStyle=sat?'#ffffff55':e.borde+'77';x.lineWidth=.8;x.stroke();
       if(v.length){x.beginPath();v.forEach(f=>path(f));x.strokeStyle='#fff';x.lineWidth=1.2;x.stroke()}
     }
     const veces={};
@@ -40,13 +41,13 @@ function crearGlobo(cv,{zoom=false,alMover}={}){
     const letrero=(p,fuerte)=>{
       const s=px(p);if(!s||s[0]<-10||s[0]>W+10||s[1]<-10||s[1]>H+10)return;
       if(fuerte||p.punto){x.beginPath();x.arc(s[0],s[1],fuerte?4:2.5,0,7);x.fillStyle='#fff';x.fill()}
-      x.font=(fuerte?'700 14px':'600 13px')+' Banderas,Figtree,sans-serif';
+      x.font=(fuerte?'700 14px':'600 13px')+' '+e.familia;
       const tx=(fuerte?bandera(p.pais)+' ':'')+p.nombre,w=x.measureText(tx).width+(fuerte?16:4),h=fuerte?25:17;
       for(const [ox,oy] of [[-w/2,-h-8],[-w/2,9],[10,-h/2],[-w-10,-h/2]]){
         const X=s[0]+ox,Y=s[1]+oy;
         if(X<4||X+w>W-4||Y<(zoom?4:100)||Y+h>H-4||cajas.some(b=>X<b[0]+b[2]+3&&X+w+3>b[0]&&Y<b[1]+b[3]+2&&Y+h+2>b[1]))continue;
         cajas.push([X,Y,w,h]);
-        if(fuerte){x.beginPath();x.roundRect?x.roundRect(X,Y,w,h,6):x.rect(X,Y,w,h);x.fillStyle='#14304ddd';x.fill()}
+        if(fuerte){x.beginPath();x.roundRect?x.roundRect(X,Y,w,h,6):x.rect(X,Y,w,h);x.fillStyle=e.placa+'dd';x.fill()}
         else{x.lineWidth=3;x.strokeStyle='#12391fcc';x.lineJoin='round';x.strokeText(tx,X+2,Y+13)}
         x.fillStyle='#fff';x.fillText(tx,X+(fuerte?8:2),Y+(fuerte?17:13));return}
     };

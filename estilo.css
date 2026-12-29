@@ -1,6 +1,14 @@
 @font-face{font-family:Banderas;src:url(lib/banderas.woff2);unicode-range:U+1F1E6-1F1FF}
 @font-face{font-family:Figtree;font-weight:300 900;src:url(lib/figtree-ext.woff2);unicode-range:U+100-24F,U+1E00-1EFF}
 @font-face{font-family:Figtree;font-weight:300 900;src:url(lib/figtree.woff2);unicode-range:U+0-FF,U+2000-206F,U+20AC}
+@font-face{font-family:Oswald;font-weight:200 700;src:url(lib/oswald-ext.woff2);unicode-range:U+100-24F,U+1E00-1EFF}
+@font-face{font-family:Oswald;font-weight:200 700;src:url(lib/oswald.woff2);unicode-range:U+0-FF,U+2000-206F,U+20AC}
+@font-face{font-family:Playfair;font-weight:400 900;src:url(lib/playfair-ext.woff2);unicode-range:U+100-24F,U+1E00-1EFF}
+@font-face{font-family:Playfair;font-weight:400 900;src:url(lib/playfair.woff2);unicode-range:U+0-FF,U+2000-206F,U+20AC}
+@font-face{font-family:Fredoka;font-weight:300 700;src:url(lib/fredoka-ext.woff2);unicode-range:U+100-24F,U+1E00-1EFF}
+@font-face{font-family:Fredoka;font-weight:300 700;src:url(lib/fredoka.woff2);unicode-range:U+0-FF,U+2000-206F,U+20AC}
+@font-face{font-family:Caveat;font-weight:400 700;src:url(lib/caveat-ext.woff2);unicode-range:U+100-24F,U+1E00-1EFF}
+@font-face{font-family:Caveat;font-weight:400 700;src:url(lib/caveat.woff2);unicode-range:U+0-FF,U+2000-206F,U+20AC}
 :root{color-scheme:light dark;--cielo:#1b1c20;--mar:#0f4fa3;--hoja:light-dark(#fff,#1b1c20);--tinta:light-dark(#14171f,#f3f4f6);--suave:light-dark(#5a6070,#a9afbd);--raya:light-dark(#dfe2ea,#383b45);--campo:light-dark(#f0f2f7,#2a2c33);--accion:light-dark(#0f4fa3,#7db4ff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
@@ -130,4 +138,19 @@ h1{top:56px;font-size:clamp(22px,6.400vw,30px)}
 #d-aviso,#d-msj{margin-top:8px;font-weight:650;overflow-wrap:anywhere}#d-aviso:empty,#d-msj:empty{display:none}
 #parada .fila{justify-content:flex-start}#parada .suave{margin-top:12px}
 #d-marco{margin-bottom:12px}#d-marco img{display:block;max-width:100%;max-height:240px;border-radius:14px}
+
+/* estilo del mapa */
+#estilo{display:grid;gap:22px}#estilo fieldset{border:0;margin:0;padding:0}#estilo legend{font-weight:650;padding:0;margin-bottom:8px}
+.opciones{display:grid;gap:10px;grid-template-columns:repeat(3,minmax(0,1fr))}#e-mapa{grid-template-columns:repeat(4,minmax(0,1fr))}
+.op{position:relative;cursor:pointer}.op input{position:absolute;opacity:0;width:100%;height:100%;min-height:0;inset:0;margin:0;cursor:pointer}
+.op span{display:grid;justify-items:center;gap:6px;height:100%;align-content:start;padding:6px 6px 8px;border-radius:16px;background:var(--campo);box-shadow:inset 0 0 0 1px transparent;text-align:center}
+.op b{font-size:14px;line-height:1.2;font-weight:600}.op img{width:100%;height:auto;aspect-ratio:1;border-radius:11px;display:block;object-fit:cover}
+.op input:checked+span{box-shadow:inset 0 0 0 3px var(--accion)}.op input:focus-visible+span{outline:3px solid #ff9d1e;outline-offset:2px}
+.op em{font-style:normal;font-weight:700;line-height:44px;height:44px}
+.muestra{width:100%;height:44px;border-radius:11px;display:flex;align-items:center;justify-content:center;gap:5px}.muestra u{width:14px;height:14px;border-radius:50%}
+#l-iconos{display:flex;align-items:center;justify-content:space-between;gap:14px;font-weight:650;min-height:48px;cursor:pointer}
+#e-iconos{appearance:none;-webkit-appearance:none;flex:none;width:54px;height:32px;min-height:0;padding:0;border-radius:16px;background:var(--suave);position:relative;cursor:pointer;transition:background .15s}
+#e-iconos::after{content:"";position:absolute;left:4px;top:4px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .15s}#e-iconos:checked{background:var(--accion)}#e-iconos:checked::after{transform:translateX(22px);background:var(--hoja)}
+@media(max-width:400px){#e-mapa{grid-template-columns:repeat(2,minmax(0,1fr))}#e-mapa img{aspect-ratio:1.5}}
+.tramo{box-shadow:-1px 0 0 #00000026,inset 1px 0 0 #00000026}
 #app{white-space:nowrap}@media(max-width:350px){#marca{gap:6px;right:8px;left:14px}#app{font-size:17px}#idioma{padding:0 8px;font-size:14px}}

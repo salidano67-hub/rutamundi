@@ -1,7 +1,6 @@
 {
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt()};`);
 const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
-const COLORES=['#8b7bff','#ff8a4c','#ff4fa8','#22b8c7','#f59a0b','#f43f5e','#58b821','#b45cf0'];
 const svg=d=>`<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`,P=d=>`<path d="${d}"/>`;
 const MEDIOS={
  avion:['medio.avion',P('M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z')],
@@ -49,7 +48,7 @@ const mismo=(a,b)=>a.id===b.id||km(a,b)<.05;
 // Sin elección de la persona: hasta 300 km se supone carro; más lejos, avión.
 const medio=(a,b)=>b.transporte||(km(a,b)>300?'avion':'carro');
 function calcular(L=S.lugares){
-  const tramos=[],unicos=[];let suma=0;
+  const tramos=[],unicos=[],COLORES=estiloDe(S.estilo).ruta;let suma=0;
   L.forEach((p,i)=>{if(!unicos.some(u=>mismo(u,p)))unicos.push(p);
     if(i&&!mismo(L[i-1],p)){const md=medio(L[i-1],p),ca=Carreteras.TIERRA.has(md)?Carreteras.km(L[i-1],p):null,d=ca??km(L[i-1],p);suma+=d;tramos.push({a:L[i-1],b:p,i,km:d,por:ca===null?'recta':'carretera',medio:md,color:COLORES[tramos.length%COLORES.length]})}});
   return{tramos,unicos,km:suma,paises:new Set(L.map(p=>p.pais).filter(Boolean))};
@@ -60,7 +59,7 @@ function datos(){
     // Repetida seguida: no es un tramo, pero su fecha y su foto pasan a la anterior si le faltan.
     if(i&&!t){const u=out.at(-1);u.fecha??=mas.fecha;if(!u.medio_parada&&mas.medio_parada){u.medio_parada=mas.medio_parada;u.uid=mas.uid}return}
     out.push({orden:out.length+1,nombre:nomLugar(p),region:p.region,pais:p.pais,pais_nombre:nomPais(p.pais),lat:p.lat,lon:p.lon,transporte:t?t.medio:null,km:t?+t.km.toFixed(1):0,color:t?t.color:null,por:t?t.por:null,...mas})});
-  return{formato:'travel-wrapped/1',titulo:S.titulo.trim(),anio:anioDe(S),idioma:idioma(),inicio:S.inicio,lugares:out,totales:{km:Math.round(c.km),lugares:c.unicos.length,tramos:c.tramos.length,paises:c.paises.size,...Paradas.records(out,c.km,km)}};
+  return{formato:'travel-wrapped/1',titulo:S.titulo.trim(),anio:anioDe(S),idioma:idioma(),inicio:S.inicio,estilo:S.estilo||{},lugares:out,totales:{km:Math.round(c.km),lugares:c.unicos.length,tramos:c.tramos.length,paises:c.paises.size,...Paradas.records(out,c.km,km)}};
 }
 
 // ---- pintar
@@ -77,9 +76,22 @@ function pintar(mover=true){
   $('v-nombre').textContent=nomViaje(S);$('titulo').placeholder=tx('ini.defecto',{a:anioDe(S)});
   $('rotulo').textContent=S.titulo.trim()||(S.inicio?'':$('titulo').placeholder);
   $('json').textContent=JSON.stringify(D,null,2);
-  globo.puntos=c.unicos.map(conNombre);globo.tramos=c.tramos;globo.visitados=c.paises;
+  pintarEstilo();globo.puntos=c.unicos.map(conNombre);globo.tramos=c.tramos;globo.visitados=c.paises;
   mover?globo.encuadrar():globo.pinta();
 }
+// ---- estilo del mapa. Los controles se rehacen solo si cambia el idioma; el resto del tiempo se marca lo elegido.
+let estiloEn='';
+function pintarEstilo(){
+  const e=estiloDe(S.estilo);
+  if(estiloEn!==idioma()){estiloEn=idioma();
+    const op=(g,k,dentro)=>`<label class="op"><input type="radio" name="e-${g}" value="${k}"><span>${dentro}<b>${esc(tx('mapa.'+k))}</b></span></label>`;
+    $('e-mapa').innerHTML=MAPAS.map(k=>op('mapa',k,`<img src="estilo/${k}.webp" alt="" width="150" height="150" loading="lazy">`)).join('');
+    $('e-color').innerHTML=Object.entries(PALETAS).map(([k,p])=>op('color',k,`<i class="muestra" style="background:${p.fondo}">${[0,1,2,3].map(j=>`<u style="background:${p.ruta[j%p.ruta.length]}"></u>`).join('')}</i>`)).join('');
+    $('e-letra').innerHTML=Object.entries(LETRAS).map(([k,[f,z]])=>op('letra',k,`<em style="font-family:${f},sans-serif;font-size:${Math.round(30*z)}px">Aa</em>`)).join('')}
+  for(const g of['mapa','color','letra']){const r=document.querySelector(`input[name=e-${g}][value=${e[g]}]`);if(r)r.checked=true}
+  $('e-iconos').checked=e.iconos;$('cielo').style.background=e.fondo;globo.estilo=mapa.estilo=e;
+}
+$('estilo').addEventListener('change',e=>{const g=e.target.id==='e-iconos'?'iconos':e.target.name.slice(2);S.estilo={...S.estilo,[g]:g==='iconos'?e.target.checked:e.target.value};guardar();pintar(false)});
 const cambiar=(f,msj)=>{const antes=JSON.stringify({l:S.lugares,e:S.ejemplo}),con=S.lugares.filter(p=>p.medio_parada).map(p=>p.uid);f();Paradas.olvidar(con.filter(u=>!S.lugares.some(p=>p.uid===u)));S.ejemplo=false;guardar();pintar();if(msj){previo=antes;tostada(msj,true)}else if(previo){previo=null;$('tostada').classList.remove('ver')}};
 let reloj;
 function tostada(t,des){$('tostada').firstElementChild.textContent=t;$('b-deshacer').hidden=!des;$('tostada').classList.add('ver');clearTimeout(reloj);reloj=setTimeout(()=>$('tostada').classList.remove('ver'),6000)}
