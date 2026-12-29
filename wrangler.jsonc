@@ -1,0 +1,6 @@
+{
+  // Para publicar esta carpeta tal cual en Cloudflare.
+  "name": "travel-wrapper",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": ".", "not_found_handling": "404-page" }
+}
